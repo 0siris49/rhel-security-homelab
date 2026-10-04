@@ -1,0 +1,6 @@
+*.key
+*passwords*
+*.tar
+.env
+client.keys
+grafana.ini

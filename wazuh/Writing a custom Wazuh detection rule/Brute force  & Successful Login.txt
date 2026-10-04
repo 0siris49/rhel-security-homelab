@@ -1,0 +1,22 @@
+custom rule-writing:
+1) Add rule into /var/ossec/etc/rules/local_rules.xml 
+2) Run the /var/ossec/bin/wazuh-logtest utility and input the example log above to test the decoder and rule:
+3) restart wazuh-manager:
+sudo systemctl restart wazuh-manager
+
+<group name="local,syslog,sshd,">
+  <rule id="100010" level="12" timeframe="300">
+    <if_sid>5715</if_sid>              <!-- current event: successful login -->
+    <if_matched_sid>5712</if_matched_sid>  <!-- a brute force fired within timeframe -->
+    <same_source_ip />                 <!-- ...from the same IP -->
+    <description>SSH: successful login after brute-force from same source $(srcip) - possible compromise</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+</group>
+
+
+sudo systemctl restart wazuh-manager
+sudo tail -f /var/ossec/logs/alerts/alerts.json      # watch here
+# from another host: run the brute-force loop, then SSH in successfully as a real user
